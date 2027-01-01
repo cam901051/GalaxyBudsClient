@@ -24,6 +24,16 @@ jobs:
         working-directory: src
         run: dotnet workload install android
       - name: Build
-        working-directory: src
+        working-directory: src/GalaxyBudsClient.Android
         run: >
-          dotnet publish GalaxyBudsCli
+          dotnet publish
+          -f net8.0-android -c Debug
+          -p:AndroidPackageFormats=apk
+          -p:EmbedAssembliesIntoApk=true
+          -p:AndroidSdkDirectory=$ANDROID_HOME
+          -p:AcceptAndroidSDKLicenses=true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: buds-apk
+          path: src/**/*-Signed.apk
+          if-no-files-found: error
