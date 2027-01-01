@@ -1,0 +1,29 @@
+name: Build Buds APK
+on: workflow_dispatch
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Get v5.1.2 source
+        run: |
+          git clone https://github.com/timschneeb/GalaxyBudsClient.git src
+          cd src
+          git checkout b39e90c
+          git submodule update --init --recursive
+          echo '{"sdk":{"version":"8.0.100","rollForward":"latestFeature"}}' > global.json
+          cp GalaxyBudsClient/nuget.config .
+      - name: Install Android tools
+        working-directory: src
+        run: dotnet workload install android
+      - name: Build
+        working-directory: src
+        run: >
+          dotnet publish GalaxyBudsCli
